@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 440px;
+    height: 280px;
+    background:
+      radial-gradient(ellipse 100% 70% at 80% 20%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(135deg, #0B87C0 0%, #075E89 100%);
+    color: #ffffff;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    position: relative;
+  }
+  .wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 28px 28px 28px 32px;
+    gap: 22px;
+  }
+  .logo {
+    width: 84px;
+    height: 84px;
+    flex: 0 0 84px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .logo img { width: 56px; height: 56px; display: block; }
+  .copy { flex: 1; min-width: 0; }
+  .h1 {
+    font-family: "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .h2 {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: rgba(255,255,255,0.92);
+    margin: 0 0 12px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.20);
+  }
+  .corner {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo"><img src="../icons/icon-128.png" alt="" /></div>
+    <div class="copy">
+      <div class="h1">Setu Browser Automation</div>
+      <div class="h2">AI side panel that runs the browser for you.</div>
+      <div class="chips">
+        <span class="chip">Claude</span>
+        <span class="chip">GPT</span>
+        <span class="chip">Slack</span>
+        <span class="chip">Jira</span>
+        <span class="chip">Notion</span>
+        <span class="chip">MCP</span>
+      </div>
+    </div>
+  </div>
+  <div class="corner">setucare.com</div>
+</body>
+</html>

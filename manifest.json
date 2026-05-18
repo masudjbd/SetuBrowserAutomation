@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Setu Browser Automation",
+  "description": "Setu Chrome Extension powered by SetuCare",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "Open Setu",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "side_panel": {
+    "default_path": "setu-sidepanel.html"
+  },
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "cookies",
+    "identity"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*",
+    "https://api.openai.com/*",
+    "https://*.setucare.com/*",
+    "https://platform.dafo.io/*",
+    "https://slack.com/*",
+    "https://hooks.slack.com/*",
+    "https://api.trello.com/*",
+    "https://app.asana.com/*",
+    "https://api.github.com/*",
+    "https://*.atlassian.net/*",
+    "https://api.notion.com/*",
+    "https://api.linear.app/*",
+    "https://api.clickup.com/*",
+    "https://*.webhook.office.com/*",
+    "https://discord.com/*",
+    "https://discordapp.com/*",
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://api.anthropic.com https://api.openai.com https://auth.setucare.com https://*.setucare.com https://platform.dafo.io https://slack.com https://hooks.slack.com https://api.trello.com https://app.asana.com https://api.github.com https://*.atlassian.net https://api.notion.com https://api.linear.app https://api.clickup.com https://*.webhook.office.com https://discord.com https://discordapp.com;"
+  },
+  "storage": {
+    "managed_schema": "managed_schema.json"
+  }
+}

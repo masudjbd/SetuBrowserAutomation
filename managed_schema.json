@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "properties": {
+    "defaultProvider": {
+      "title": "Default LLM Provider",
+      "description": "Which provider Setu uses by default. One of 'anthropic' or 'openai'.",
+      "type": "string",
+      "enum": ["anthropic", "openai"]
+    },
+    "claudeApiKey": {
+      "title": "Anthropic API key (Claude)",
+      "description": "Optional admin-managed Anthropic API key for Setu. Used to call Claude models when no user-level key is set.",
+      "type": "string"
+    },
+    "anthropicBaseUrl": {
+      "title": "Anthropic API base URL",
+      "description": "Optional admin-managed base URL for the Anthropic API. Defaults to https://api.anthropic.com",
+      "type": "string"
+    },
+    "claudeDefaultModel": {
+      "title": "Default Anthropic model",
+      "description": "Optional admin-managed default Anthropic (Claude) model ID used by Setu.",
+      "type": "string"
+    },
+    "openaiApiKey": {
+      "title": "OpenAI API Key",
+      "description": "Optional admin-managed OpenAI API key used by Setu when user-level key is not set.",
+      "type": "string"
+    },
+    "openaiBaseUrl": {
+      "title": "OpenAI API Base URL",
+      "description": "Optional admin-managed base URL for OpenAI API. Defaults to https://api.openai.com",
+      "type": "string"
+    },
+    "openaiDefaultModel": {
+      "title": "Default OpenAI Model",
+      "description": "Optional admin-managed default OpenAI model used by Setu.",
+      "type": "string"
+    }
+  }
+}

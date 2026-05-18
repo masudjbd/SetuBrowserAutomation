@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Setu</title>
+    <style>
+      :root {
+        --bg: #faf9f5;
+        --surface: #ffffff;
+        --surface-muted: #f5f4ee;
+        --border: #e8e6dc;
+        --border-strong: #d7d3c4;
+        --text: #1f1e1b;
+        --text-muted: #6b6a63;
+        --text-subtle: #8a897f;
+        --accent: #0B87C0;
+        --accent-hover: #0977AB;
+        --success: #2f7a3d;
+        --success-soft: #e3f1e4;
+        --danger: #b4422f;
+        --focus: rgba(11, 135, 192, 0.25);
+        --radius: 10px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 380px;
+        margin: 0;
+        padding: 16px;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .brand-mark {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      textarea, input[type="text"], input[type="email"], input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-strong);
+        font-family: inherit;
+        font-size: 13px;
+        background: var(--surface);
+        color: var(--text);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+      textarea:focus, input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus);
+      }
+      button {
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: var(--radius);
+        padding: 8px 14px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      button:hover { background: var(--surface-muted); border-color: var(--text-subtle); }
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      button.link {
+        background: transparent;
+        border-color: transparent;
+        padding: 4px 6px;
+        color: var(--text-muted);
+      }
+      button.link:hover { color: var(--text); background: var(--surface-muted); }
+      .actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 8px;
+      }
+      #status {
+        margin-top: 10px;
+        min-height: 16px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      #response {
+        margin-top: 10px;
+        max-height: 250px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px;
+        white-space: pre-wrap;
+        font-size: 13px;
+        background: var(--surface);
+      }
+
+      .auth-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .auth-card h2 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .auth-card p {
+        margin: 0 0 12px;
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .gsi-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 40px;
+        padding: 0 16px;
+        background: #ffffff;
+        color: #1f1f1f;
+        border: 1px solid #747775;
+        border-radius: var(--radius);
+        font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        cursor: pointer;
+        transition: background 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      }
+      .gsi-btn:hover {
+        background: #f8f9fa;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      }
+      .gsi-btn:active { background: #f1f3f4; }
+      .gsi-btn:focus-visible {
+        outline: none;
+        border-color: #4285F4;
+        box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.25);
+      }
+      .gsi-logo { width: 18px; height: 18px; flex-shrink: 0; }
+      .gsi-label { line-height: 1; }
+      #authStatus {
+        margin-top: 10px;
+        min-height: 14px;
+        font-size: 12px;
+        color: var(--danger);
+      }
+
+      .session-badge {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: var(--success-soft);
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        padding: 8px 12px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        color: var(--success);
+      }
+      .session-badge .who {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .session-badge .role {
+        color: var(--text-muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .session-badge button {
+        background: transparent;
+        border-color: transparent;
+        color: var(--text-muted);
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+      .session-badge button:hover { color: var(--text); background: rgba(255,255,255,0.6); }
+
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 10px 0;
+        color: var(--text-subtle);
+        font-size: 11px;
+      }
+      .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="brand-row">
+      <img class="brand-mark" src="icons/icon-128.png" alt="" aria-hidden="true" />
+      <h1>Setu</h1>
+    </div>
+
+    <div id="sessionBadge" class="session-badge hidden">
+      <div>
+        <div class="who" id="sessionWho"></div>
+        <div class="role" id="sessionRole"></div>
+      </div>
+      <button id="signOutBtn" type="button">Sign out</button>
+    </div>
+
+    <div id="authCard" class="auth-card">
+      <h2>Sign in to continue</h2>
+      <p>Connect your SetuCare account to use Setu.</p>
+      <button id="googleSignInBtn" class="gsi-btn" type="button" aria-label="Continue with Google">
+        <svg class="gsi-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span class="gsi-label">Continue with Google</span>
+      </button>
+      <div id="authStatus" role="alert"></div>
+    </div>
+
+    <div id="mainPanel" class="hidden">
+      <textarea id="prompt" placeholder="Ask Setu anything..."></textarea>
+      <div class="actions">
+        <button id="sendBtn" class="primary" type="button">Send</button>
+        <button id="settingsBtn" type="button">Settings</button>
+      </div>
+      <div id="status"></div>
+      <div id="response"></div>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

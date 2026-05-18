@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1400px;
+    height: 560px;
+    background:
+      radial-gradient(ellipse 60% 70% at 88% 18%, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(ellipse 80% 90% at 0% 100%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 60%),
+      linear-gradient(120deg, #0B87C0 0%, #075E89 50%, #054966 100%);
+    color: #ffffff;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    position: relative;
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 60px 80px;
+    gap: 60px;
+  }
+  .left { flex: 1; min-width: 0; max-width: 760px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .brand img { width: 68px; height: 68px; }
+  .brand .name {
+    font-family: "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .h1 {
+    font-family: "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+    font-size: 64px;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0 0 18px;
+  }
+  .h2 {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: rgba(255,255,255,0.92);
+    margin: 0 0 28px;
+    max-width: 700px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.20);
+  }
+  .right {
+    flex: 0 0 460px;
+    height: 380px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.20);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    backdrop-filter: blur(6px);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+  }
+  .topbar .pill {
+    background: rgba(255,255,255,0.12);
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.18);
+    font-weight: 500;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: rgba(255,255,255,0.10);
+    border-left: 3px solid #2f7a3d;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .step.running { border-left-color: #f7b93e; }
+  .step.error { border-left-color: #b4422f; }
+  .dot { width: 8px; height: 8px; border-radius: 999px; background: #5fd17a; margin-top: 6px; flex: 0 0 8px; }
+  .dot.running { background: #f7b93e; }
+  .dot.error { background: #ff6e58; }
+  .step b { font-weight: 600; }
+  .step .meta { color: rgba(255,255,255,0.7); font-size: 11.5px; margin-top: 2px; display: block; }
+  .corner {
+    position: absolute;
+    right: 32px;
+    bottom: 24px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="left">
+      <div class="brand">
+        <img src="../icons/icon-128.png" alt="" />
+        <div class="name">Setu</div>
+      </div>
+      <div class="h1">A side-panel AI agent<br/>that runs the browser for you.</div>
+      <div class="h2">Plan multi-step browser automations, run them with Claude or GPT, and share the results to Slack, Jira, Notion, Linear, GitHub, and 7 more — in one click.</div>
+      <div class="chips">
+        <span class="chip">Claude Opus 4.7</span>
+        <span class="chip">GPT-5</span>
+        <span class="chip">Autopilot</span>
+        <span class="chip">MCP servers</span>
+        <span class="chip">11 integrations</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="topbar"><span class="pill">Autopilot</span> Marketplace link audit · 7/9 done</div>
+      <div class="step"><span class="dot"></span><div><b>Navigate</b> to setucare.com/marketplace<span class="meta">200 OK · 1.2s</span></div></div>
+      <div class="step"><span class="dot"></span><div><b>Extract</b> 38 outbound links from page<span class="meta">Saved to memory.links</span></div></div>
+      <div class="step"><span class="dot"></span><div><b>Check</b> link status: 36 OK<span class="meta">2 redirects, 0 timeouts</span></div></div>
+      <div class="step running"><span class="dot running"></span><div><b>Verify</b> /software/extensions/setu-browser-automation<span class="meta">Loading…</span></div></div>
+    </div>
+  </div>
+  <div class="corner">setucare.com · Setu Browser Automation</div>
+</body>
+</html>

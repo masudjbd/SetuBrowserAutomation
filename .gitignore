@@ -1,0 +1,18 @@
+# Apple Sign-In setup tool — contains project-specific credentials
+apple-signin-setup/config.json
+apple-signin-setup/state.json
+apple-signin-setup/.profile/
+apple-signin-setup/downloads/
+apple-signin-setup/screenshots/
+
+# Chrome Web Store publish credentials
+scripts/.chrome-store-env
+
+# Local Claude Code settings (machine-specific permissions)
+.claude/settings.local.json
+
+# Build output
+dist/
+
+# Node modules
+node_modules/

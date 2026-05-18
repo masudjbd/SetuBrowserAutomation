@@ -1,0 +1,1760 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Setu Settings</title>
+    <style>
+      :root {
+        --bg: #faf9f5;
+        --surface: #ffffff;
+        --surface-muted: #f5f4ee;
+        --border: #e8e6dc;
+        --border-strong: #d7d3c4;
+        --text: #1f1e1b;
+        --text-muted: #6b6a63;
+        --text-subtle: #8a897f;
+        --accent: #0B87C0;
+        --accent-hover: #0977AB;
+        --accent-soft: #E3F2FB;
+        --success: #2f7a3d;
+        --success-soft: #e3f1e4;
+        --danger: #b4422f;
+        --danger-soft: #f4e0dc;
+        --focus: rgba(11, 135, 192, 0.25);
+        --shadow-sm: 0 1px 2px rgba(31, 30, 27, 0.04);
+        --shadow-md: 0 4px 20px rgba(31, 30, 27, 0.06);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 14px;
+        --font-sans:
+          ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter,
+          "Helvetica Neue", Arial, sans-serif;
+        --font-serif:
+          "Iowan Old Style", "Apple Garamond", Baskerville,
+          "Times New Roman", serif;
+        --font-mono:
+          ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+          "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        line-height: 1.5;
+        font-size: 14px;
+      }
+
+      .page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 24px 60px;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 28px;
+        align-items: start;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 32px;
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 2px 10px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .sidebar-brand .brand-mark { width: 32px; height: 32px; }
+      .sidebar-brand h1 {
+        font-family: var(--font-serif);
+        font-weight: 500;
+        font-size: 17px;
+        letter-spacing: -0.01em;
+        margin: 0;
+        line-height: 1.2;
+      }
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .nav-btn:hover { background: var(--surface-muted); color: var(--text); }
+      .nav-btn.active {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+        box-shadow: var(--shadow-sm);
+      }
+      .nav-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.7; }
+      .nav-btn.active svg { color: var(--accent); opacity: 1; }
+      .nav-section-label {
+        padding: 10px 12px 4px;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-subtle);
+        font-weight: 600;
+      }
+
+      .sidebar-footer {
+        margin-top: 14px;
+        padding: 12px 10px 0;
+        border-top: 1px solid var(--border);
+        font-size: 11.5px;
+        color: var(--text-subtle);
+        line-height: 1.5;
+      }
+      .sidebar-footer a { color: var(--text-muted); text-decoration: none; }
+      .sidebar-footer a:hover { color: var(--accent); }
+
+      .content-panel { min-width: 0; }
+      .content-panel [data-pane] { display: none; }
+      .content-panel [data-pane].active { display: block; }
+
+      body.options-signed-out .nav-btn.signed-in-only {
+        display: none;
+      }
+
+      @media (max-width: 820px) {
+        .page {
+          grid-template-columns: 1fr;
+          padding: 20px 16px 60px;
+        }
+        .sidebar {
+          position: static;
+        }
+        .sidebar-nav {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+        .nav-btn { width: auto; }
+      }
+
+      .brand-text p {
+        margin: 2px 0 0;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 4px;
+      }
+
+      .card-title-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .provider-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .provider-icon.anthropic {
+        background: #E3F2FB;
+        color: #0B87C0;
+      }
+
+      .provider-icon.openai {
+        background: #e8f4ee;
+        color: #0d7a4b;
+      }
+
+      .provider-icon.localllm {
+        background: #ede9fe;
+        color: #6d28d9;
+      }
+
+      .provider-icon svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      h2 {
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-weight: 500;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+
+      .card-subtitle {
+        color: var(--text-muted);
+        font-size: 13px;
+        margin: 6px 0 18px;
+      }
+
+      .field {
+        margin: 14px 0;
+      }
+
+      .field:first-child {
+        margin-top: 0;
+      }
+
+      label {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-family: inherit;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input[type="password"],
+      input[type="text"][placeholder^="sk-"] {
+        font-family: var(--font-mono);
+        font-size: 13px;
+      }
+
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus);
+      }
+
+      input::placeholder {
+        color: var(--text-subtle);
+      }
+
+      select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%236b6a63' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        background-size: 12px;
+        padding-right: 36px;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+
+      .hint code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: var(--surface-muted);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--text);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 16px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease,
+          color 0.15s ease, transform 0.05s ease;
+      }
+
+      button:hover {
+        background: var(--surface-muted);
+        border-color: var(--text-subtle);
+      }
+
+      button:active {
+        transform: translateY(0.5px);
+      }
+
+      button:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--focus);
+      }
+
+      button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      button.primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      button.ghost-danger {
+        color: var(--danger);
+        border-color: var(--border-strong);
+        background: var(--surface);
+      }
+
+      button.ghost-danger:hover {
+        background: var(--danger-soft);
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+        border-radius: 999px;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        text-transform: uppercase;
+      }
+
+      .badge.default {
+        background: var(--success-soft);
+        color: var(--success);
+        border-color: transparent;
+      }
+
+      .badge.default::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--success);
+      }
+
+      .action-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 24px 0 16px;
+      }
+
+      .action-bar .left {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      #status {
+        min-height: 20px;
+        font-size: 13px;
+        color: var(--text-muted);
+        padding: 0 2px;
+      }
+
+      .security {
+        display: flex;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+        margin-top: 8px;
+      }
+
+      .security .icon {
+        flex-shrink: 0;
+        color: var(--accent);
+      }
+
+      .security strong {
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .security code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: var(--surface-muted);
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: var(--text);
+      }
+
+      .about {
+        margin-top: 28px;
+      }
+
+      .about dl {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 8px 16px;
+        margin: 0;
+        font-size: 13px;
+      }
+
+      .about dt {
+        color: var(--text-subtle);
+        font-weight: 500;
+      }
+
+      .about dd {
+        margin: 0;
+        color: var(--text);
+      }
+
+      .about a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      .about a:hover {
+        text-decoration: underline;
+      }
+
+      .account-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .account-info .email {
+        font-weight: 500;
+        color: var(--text);
+      }
+      .account-info .sub {
+        color: var(--text-muted);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .account-info .role {
+        display: inline-block;
+        margin-left: 6px;
+        padding: 1px 7px;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        border-radius: 999px;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+      }
+      .inline-status {
+        font-size: 12px;
+        color: var(--text-muted);
+        padding: 0 4px;
+      }
+      .inline-status.ok { color: var(--success); }
+      .inline-status.err { color: var(--danger); }
+      .gsi-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 240px;
+        height: 42px;
+        padding: 0 20px;
+        background: #ffffff;
+        color: #1f1f1f;
+        border: 1px solid #747775;
+        border-radius: var(--radius);
+        font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        cursor: pointer;
+        transition: background 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      }
+      .gsi-btn:hover {
+        background: #f8f9fa;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      }
+      .gsi-btn:active { background: #f1f3f4; }
+      .gsi-btn:focus-visible {
+        outline: none;
+        border-color: #4285F4;
+        box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.25);
+      }
+      .gsi-logo { width: 18px; height: 18px; flex-shrink: 0; }
+      .gsi-label { line-height: 1; }
+      #accountStatus {
+        min-height: 18px;
+        font-size: 12.5px;
+        margin-top: 8px;
+      }
+      .hidden { display: none !important; }
+
+      body.options-signed-out #providerSection,
+      body.options-signed-out #anthropicSection,
+      body.options-signed-out #openaiSection,
+      body.options-signed-out #localLlmSection,
+      body.options-signed-out .provider-only {
+        display: none !important;
+      }
+
+      /* Show Save / Clear / security notice only on provider-related panes. */
+      .provider-only { display: none; }
+      body[data-pane="provider"] .provider-only,
+      body[data-pane="anthropic"] .provider-only,
+      body[data-pane="openai"] .provider-only,
+      body[data-pane="localllm"] .provider-only {
+        display: block;
+      }
+
+.integrations-layout {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 20px;
+        align-items: start;
+        margin-top: 14px;
+      }
+      .integrations-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px;
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        position: sticky;
+        top: 16px;
+      }
+      .integration-tab {
+        display: grid;
+        grid-template-columns: 18px 1fr auto;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .integration-tab:hover {
+        background: var(--surface);
+        color: var(--text);
+      }
+      .integration-tab.active {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+        box-shadow: var(--shadow-sm);
+      }
+      .integration-tab svg {
+        width: 18px;
+        height: 18px;
+        color: var(--text-subtle);
+      }
+      .integration-tab.active svg { color: var(--accent); }
+      .itab-label {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .itab-title {
+        font-weight: 600;
+        font-size: 13px;
+        color: inherit;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .itab-sub {
+        font-size: 11.5px;
+        color: var(--text-subtle);
+        font-weight: 400;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .itab-badge {
+        display: inline-block;
+        font-size: 9.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .itab-count {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-subtle);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 1px 8px;
+        min-width: 22px;
+        text-align: center;
+      }
+      .integration-tab.active .itab-count {
+        color: var(--accent);
+        border-color: var(--accent-soft);
+        background: var(--accent-soft);
+      }
+      .integrations-content {
+        min-width: 0;
+      }
+      .integrations-content > [data-itab-pane][hidden] { display: none; }
+
+      @media (max-width: 760px) {
+        .integrations-layout { grid-template-columns: 1fr; }
+        .integrations-nav {
+          position: static;
+          flex-direction: row;
+          overflow-x: auto;
+        }
+        .integration-tab { min-width: 220px; }
+      }
+
+      .integration-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .mcp-pane {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .mcp-intro {
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+      .mcp-intro h3 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .mcp-intro p {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+      }
+      .mcp-toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .mcp-toolbar button.primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .mcp-summary {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .mcp-empty {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius);
+        background: var(--surface-muted);
+      }
+      .mcp-empty-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-subtle);
+        flex-shrink: 0;
+      }
+      .mcp-empty-body { display: flex; flex-direction: column; gap: 2px; }
+      .mcp-empty-body strong { font-size: 13px; color: var(--text); }
+      .mcp-empty-body span { font-size: 12px; color: var(--text-muted); }
+      .mcp-list { display: flex; flex-direction: column; gap: 12px; }
+      .mcp-list:empty + .mcp-empty { display: flex; }
+      .mcp-list:not(:empty) ~ .mcp-empty { display: none; }
+      .mcp-row {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 14px 16px;
+      }
+      .mcp-row-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .mcp-row-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+      }
+      .mcp-name {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 6px 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text);
+      }
+      .mcp-name:hover, .mcp-name:focus {
+        border-color: var(--border);
+        background: var(--bg);
+      }
+      .mcp-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--text-subtle);
+        flex-shrink: 0;
+      }
+      .mcp-row.is-enabled .mcp-dot { background: var(--success); }
+      .mcp-row-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mcp-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+        cursor: pointer;
+      }
+      .mcp-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 14px;
+      }
+      .mcp-grid .field-wide { grid-column: 1 / -1; }
+      .mcp-row[data-transport="http"] [data-when="stdio"] { display: none; }
+      .mcp-row[data-transport="stdio"] [data-when="http"] { display: none; }
+      .mcp-row-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .mcp-row-buttons {
+        display: flex;
+        gap: 6px;
+      }
+      .integration-card {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        background: var(--bg);
+      }
+      .integration-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+      }
+      .integration-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .integration-title h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .integration-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #fff;
+        font-size: 14px;
+      }
+      .integration-logo.slack   { background: #4A154B; }
+      .integration-logo.trello  { background: #0079BF; }
+      .integration-logo.asana   { background: #F06A6A; }
+      .integration-logo.github  { background: #24292F; }
+      .integration-logo.jira    { background: #2684FF; }
+      .integration-logo.notion  { background: #111; }
+      .integration-logo.linear  { background: #5E6AD2; }
+      .integration-logo.clickup { background: #7B68EE; }
+      .integration-logo.teams   { background: #464EB8; }
+      .integration-logo.discord { background: #5865F2; }
+      .integration-logo.webhook { background: #0B87C0; }
+      .integration-head-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .help-btn {
+        width: 22px;
+        height: 22px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface-muted, #f5f4ee);
+        color: var(--text-muted, #6b6a63);
+        border: 1px solid var(--border, #e8e6dc);
+        border-radius: 999px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 0;
+        transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .help-btn:hover {
+        background: #e3f2fb;
+        color: #0B87C0;
+        border-color: #b7ddf2;
+      }
+      .help-btn:focus-visible {
+        outline: 2px solid #0B87C0;
+        outline-offset: 2px;
+      }
+      .help-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        z-index: 200;
+      }
+      .help-modal-backdrop.open { display: flex; }
+      .help-modal {
+        background: #fff;
+        border: 1px solid var(--border, #e8e6dc);
+        border-radius: 12px;
+        max-width: 520px;
+        width: 100%;
+        max-height: 80vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, 0.35);
+      }
+      .help-modal-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border, #e8e6dc);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .help-modal-head h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .help-modal-close {
+        background: transparent;
+        border: none;
+        color: var(--text-muted, #6b6a63);
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 4px 6px;
+      }
+      .help-modal-body {
+        padding: 16px 20px;
+        overflow-y: auto;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--text, #1f1e1b);
+      }
+      .help-modal-body h4 {
+        margin: 16px 0 6px;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted, #6b6a63);
+        font-weight: 600;
+      }
+      .help-modal-body h4:first-child { margin-top: 0; }
+      .help-modal-body ol,
+      .help-modal-body ul {
+        margin: 4px 0 8px;
+        padding-left: 20px;
+      }
+      .help-modal-body li { margin-bottom: 4px; }
+      .help-modal-body code {
+        background: var(--surface-muted, #f5f4ee);
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      .help-modal-body a {
+        color: #0B87C0;
+        text-decoration: underline;
+      }
+      .help-modal-body .help-tip {
+        background: #e3f2fb;
+        border-left: 3px solid #0B87C0;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12.5px;
+        margin: 10px 0;
+      }
+      .help-modal-body .help-warning {
+        background: #fbf0dd;
+        border-left: 3px solid #a56b1a;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 12.5px;
+        margin: 10px 0;
+      }
+      .integration-badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .integration-badge.connected {
+        background: var(--success-soft);
+        color: var(--success);
+        border-color: transparent;
+      }
+      .integration-hint {
+        color: var(--text-muted);
+        font-size: 12px;
+        margin: 6px 0 10px;
+        line-height: 1.5;
+      }
+      .integration-hint a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      .integration-hint a:hover { text-decoration: underline; }
+      .integration-hint em {
+        display: block;
+        color: var(--text-subtle);
+        font-style: normal;
+        font-size: 11.5px;
+        margin-top: 2px;
+      }
+      .integration-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 520px) {
+        .gsi-btn { width: 100%; min-width: 0; }
+        .page {
+          padding: 24px 16px 60px;
+        }
+        .card {
+          padding: 18px;
+        }
+        .action-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .action-bar .left {
+          flex-direction: column;
+        }
+        .action-bar button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body class="options-signed-out">
+    <div class="page">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img class="brand-mark" src="icons/icon-128.png" alt="" aria-hidden="true" />
+          <h1>Setu Settings</h1>
+        </div>
+        <nav class="sidebar-nav" id="sidebarNav" aria-label="Settings sections">
+          <button class="nav-btn active" type="button" data-target="account" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Account
+          </button>
+<div class="nav-section-label signed-in-only">Providers</div>
+          <button class="nav-btn signed-in-only" type="button" data-target="provider">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>
+            Default provider
+          </button>
+          <button class="nav-btn signed-in-only" type="button" data-target="anthropic">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.307 3h3.38l6.006 18h-3.38l-1.229-3.77H6.06L4.831 21H1.45L7.307 3zm-.33 11.23h4.04L9 8.16l-2.023 6.07z"/></svg>
+            Anthropic · Claude
+          </button>
+          <button class="nav-btn signed-in-only" type="button" data-target="openai">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.55 10.05a5.42 5.42 0 0 0-.47-4.45 5.48 5.48 0 0 0-5.9-2.63A5.47 5.47 0 0 0 11.01 1a5.48 5.48 0 0 0-5.22 3.78 5.48 5.48 0 0 0-3.66 2.66 5.47 5.47 0 0 0 .67 6.44 5.42 5.42 0 0 0 .47 4.45 5.48 5.48 0 0 0 5.9 2.63A5.47 5.47 0 0 0 13.34 23a5.48 5.48 0 0 0 5.22-3.78 5.48 5.48 0 0 0 3.66-2.66 5.47 5.47 0 0 0-.67-6.51Z"/></svg>
+            OpenAI · GPT
+          </button>
+          <button class="nav-btn signed-in-only" type="button" data-target="localllm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h.01M11 8l2 2-2 2M15 12h2"/></svg>
+            Local LLM
+          </button>
+          <div class="nav-section-label signed-in-only">Share</div>
+          <button class="nav-btn signed-in-only" type="button" data-target="integrations">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Integrations
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <div>SetuCare LLC</div>
+          <a href="https://www.setucare.com/software/extensions/setu-browser-automation#tutorial" target="_blank" rel="noreferrer">Tutorial &amp; FAQ</a>
+          <a href="mailto:support@setucare.com">support@setucare.com</a>
+        </div>
+      </aside>
+
+      <main class="content-panel">
+
+      <section class="card active" id="accountCard" data-pane="account">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>SetuCare account</h2>
+          </div>
+          <span class="badge default" id="accountBadge" style="display:none">Signed in</span>
+        </div>
+        <p class="card-subtitle">
+          Sign in with your SetuCare account to unlock Setu. Your session is shared
+          across every SetuCare portal.
+        </p>
+
+        <div id="accountSignedIn" class="account-row hidden">
+          <div class="account-info">
+            <div class="email" id="accountWho"></div>
+            <div class="sub">
+              <span id="accountDetail"></span>
+              <span class="role" id="accountRole" style="display:none"></span>
+            </div>
+          </div>
+          <button id="accountSignOutBtn" type="button">Sign out</button>
+        </div>
+
+        <div id="accountSignedOut">
+          <button id="accountGoogleBtn" class="gsi-btn" type="button" aria-label="Continue with Google">
+            <svg class="gsi-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span class="gsi-label">Continue with Google</span>
+          </button>
+        </div>
+        <div id="accountStatus" role="status" aria-live="polite"></div>
+      </section>
+
+<section class="card" id="providerSection" data-pane="provider">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Default provider</h2>
+          </div>
+        </div>
+        <p class="card-subtitle">
+          Setu will route chat and automation through this provider unless overridden.
+        </p>
+        <div class="field">
+          <label for="defaultProvider">Provider</label>
+          <select id="defaultProvider">
+            <option value="anthropic">Anthropic — Claude</option>
+            <option value="openai">OpenAI — GPT</option>
+            <option value="localllm">Local LLM — Ollama / LM Studio</option>
+          </select>
+          <div class="hint">
+            Each section below stores credentials for its own provider.
+            Unused providers can be left blank.
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="anthropicSection" data-pane="anthropic">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="provider-icon anthropic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7.307 3h3.38l6.006 18h-3.38l-1.229-3.77H6.06L4.831 21H1.45L7.307 3zm-.33 11.23h4.04L9 8.16l-2.023 6.07z" />
+                <path d="M16.693 3H13.31l6.006 18h3.38L16.693 3z" opacity="0" />
+              </svg>
+            </div>
+            <h2>Anthropic · Claude</h2>
+          </div>
+          <span class="badge default" id="anthropicBadge" style="display:none">Default</span>
+        </div>
+        <p class="card-subtitle">
+          Use Anthropic's Claude models for chat, tool use, and agentic browser actions.
+        </p>
+
+        <div class="field">
+          <label for="claudeApiKey">Claude API key</label>
+          <input id="claudeApiKey" type="password" placeholder="sk-ant-..." autocomplete="off" />
+          <div class="hint">
+            Stored encrypted with Advanced Encryption Standard algorithm
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="anthropicBaseUrl">API base URL</label>
+          <input id="anthropicBaseUrl" type="text" placeholder="https://api.anthropic.com" />
+        </div>
+
+        <div class="field">
+          <label for="claudeDefaultModel">Default model</label>
+          <select id="claudeDefaultModel"></select>
+          <div class="row">
+            <button id="refreshClaudeModelsBtn" type="button">Refresh model list</button>
+            <button id="testClaudeBtn" type="button">Test connection</button>
+            <span id="claudeTestStatus" class="inline-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="openaiSection" data-pane="openai">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="provider-icon openai" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                <path d="M21.55 10.05a5.42 5.42 0 0 0-.47-4.45 5.48 5.48 0 0 0-5.9-2.63A5.47 5.47 0 0 0 11.01 1a5.48 5.48 0 0 0-5.22 3.78 5.48 5.48 0 0 0-3.66 2.66 5.47 5.47 0 0 0 .67 6.44 5.42 5.42 0 0 0 .47 4.45 5.48 5.48 0 0 0 5.9 2.63A5.47 5.47 0 0 0 13.34 23a5.48 5.48 0 0 0 5.22-3.78 5.48 5.48 0 0 0 3.66-2.66 5.47 5.47 0 0 0-.67-6.51Z" />
+                <path d="m8.5 8.5 3.5 2 3.5-2M12 10.5v4M15.5 15.5 12 13.5l-3.5 2" />
+              </svg>
+            </div>
+            <h2>OpenAI · GPT</h2>
+          </div>
+          <span class="badge default" id="openaiBadge" style="display:none">Default</span>
+        </div>
+        <p class="card-subtitle">
+          Use GPT and o-series reasoning models as a drop-in alternative.
+        </p>
+
+        <div class="field">
+          <label for="openaiApiKey">OpenAI API key</label>
+          <input id="openaiApiKey" type="password" placeholder="sk-..." autocomplete="off" />
+          <div class="hint">
+            Stored encrypted with Advanced Encryption Standard algorithm
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="openaiBaseUrl">API base URL</label>
+          <input id="openaiBaseUrl" type="text" placeholder="https://api.openai.com" />
+          <div class="hint">
+            Points at any OpenAI-compatible endpoint (Azure OpenAI, self-hosted gateways).
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="openaiDefaultModel">Default model</label>
+          <select id="openaiDefaultModel"></select>
+          <div class="row">
+            <button id="refreshOpenAIModelsBtn" type="button">Refresh model list</button>
+            <button id="testOpenAIBtn" type="button">Test connection</button>
+            <span id="openaiTestStatus" class="inline-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="localLlmSection" data-pane="localllm">
+        <div class="card-header">
+          <div class="card-title-group">
+            <div class="provider-icon localllm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8M12 17v4"/>
+                <path d="M7 8h.01M11 8l2 2-2 2M15 12h2"/>
+              </svg>
+            </div>
+            <h2>Local LLM</h2>
+          </div>
+          <span class="badge default" id="localLlmBadge" style="display:none">Default</span>
+        </div>
+        <p class="card-subtitle">
+          Connect to any OpenAI-compatible local server — Ollama, LM Studio, Jan, or a self-hosted gateway.
+          No API key required for most local setups.
+        </p>
+
+        <div class="field">
+          <label for="localLlmBaseUrl">Server base URL</label>
+          <input id="localLlmBaseUrl" type="text" placeholder="http://localhost:11434" />
+          <div class="hint">
+            Ollama default: <code>http://localhost:11434</code> &nbsp;·&nbsp;
+            LM Studio default: <code>http://localhost:1234</code>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="localLlmDefaultModel">Default model</label>
+          <select id="localLlmDefaultModel"></select>
+          <div class="hint">
+            Models are fetched from <code>/v1/models</code>. Click <strong>Refresh</strong> after
+            your server is running or after pulling a new model.
+          </div>
+          <div class="row">
+            <button id="refreshLocalLlmModelsBtn" type="button">Refresh model list</button>
+            <button id="testLocalLlmBtn" type="button">Test connection</button>
+            <span id="localLlmTestStatus" class="inline-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="integrationsSection" data-pane="integrations">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2>Integrations</h2>
+          </div>
+        </div>
+        <p class="card-subtitle">
+          Push automation run summaries and screenshots to the tools your team already uses.
+          After each autopilot run, pick a destination from the side panel's "Share to…" menu.
+        </p>
+
+        <div class="integrations-layout">
+          <aside class="integrations-nav" role="tablist" aria-label="Integration category">
+            <button class="integration-tab active" type="button" role="tab" aria-selected="true" data-itab="stack">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span class="itab-label">
+                <span class="itab-title">Current stack</span>
+                <span class="itab-sub">Slack, Teams, Notion, Linear, Jira, GitHub, + more</span>
+              </span>
+              <span class="itab-count" id="stackCount">11</span>
+            </button>
+            <button class="integration-tab" type="button" role="tab" aria-selected="false" data-itab="mcp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/><circle cx="18" cy="17" r="2.5"/></svg>
+              <span class="itab-label">
+                <span class="itab-title">MCP integration <span class="itab-badge">Preview</span></span>
+                <span class="itab-sub">Connect Model Context Protocol servers</span>
+              </span>
+              <span class="itab-count" id="mcpCount">0</span>
+            </button>
+          </aside>
+
+          <div class="integrations-content">
+        <div class="integration-grid" id="integrationGrid" data-itab-pane="stack">
+          <!-- Slack -->
+          <div class="integration-card" data-tool="slack">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo slack">#</span>
+                <h3>Slack</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Paste an incoming webhook URL. Summaries post to that channel.
+              <em>Webhooks don't support file attachments; screenshots are mentioned by count.</em>
+            </p>
+            <div class="field">
+              <label>Webhook URL</label>
+              <input type="text" data-field="webhookUrl" placeholder="https://hooks.slack.com/services/..." autocomplete="off" />
+            </div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Trello -->
+          <div class="integration-card" data-tool="trello">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo trello">T</span>
+                <h3>Trello</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Creates a card in the target list. Screenshots attached automatically.
+              <a href="https://trello.com/app-key" target="_blank" rel="noopener">Generate key + token →</a>
+            </p>
+            <div class="field"><label>API key</label><input type="text" data-field="apiKey" autocomplete="off" /></div>
+            <div class="field"><label>Token</label><input type="password" data-field="token" autocomplete="off" /></div>
+            <div class="field"><label>List ID</label><input type="text" data-field="listId" placeholder="5abcd1234..." autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Asana -->
+          <div class="integration-card" data-tool="asana">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo asana">A</span>
+                <h3>Asana</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Creates a task in the target project. Screenshots attached automatically.
+              <a href="https://app.asana.com/0/my-apps" target="_blank" rel="noopener">Create personal access token →</a>
+            </p>
+            <div class="field"><label>Personal access token</label><input type="password" data-field="pat" autocomplete="off" /></div>
+            <div class="field"><label>Project ID</label><input type="text" data-field="projectId" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- GitHub -->
+          <div class="integration-card" data-tool="github">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo github">G</span>
+                <h3>GitHub</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Opens an issue in <code>owner/repo</code>, labeled <code>setu-automation</code>.
+              <em>Issue body is text only; screenshots are referenced by count.</em>
+              <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create fine-grained PAT →</a>
+            </p>
+            <div class="field"><label>Personal access token</label><input type="password" data-field="pat" autocomplete="off" /></div>
+            <div class="field"><label>Owner (user or org)</label><input type="text" data-field="owner" autocomplete="off" /></div>
+            <div class="field"><label>Repository</label><input type="text" data-field="repo" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Jira -->
+          <div class="integration-card" data-tool="jira">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo jira">J</span>
+                <h3>Jira Cloud</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Creates a Task issue in the given project. Screenshots attached automatically.
+              <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noopener">Create API token →</a>
+            </p>
+            <div class="field"><label>Email</label><input type="text" data-field="email" autocomplete="off" /></div>
+            <div class="field"><label>API token</label><input type="password" data-field="apiToken" autocomplete="off" /></div>
+            <div class="field"><label>Site URL</label><input type="text" data-field="site" placeholder="yourteam.atlassian.net" autocomplete="off" /></div>
+            <div class="field"><label>Project key</label><input type="text" data-field="projectKey" placeholder="QA" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Notion -->
+          <div class="integration-card" data-tool="notion">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo notion">N</span>
+                <h3>Notion</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Creates a page in the target database. Share the database with your integration first.
+              <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">Create integration token →</a>
+            </p>
+            <div class="field"><label>Integration token</label><input type="password" data-field="token" placeholder="secret_…" autocomplete="off" /></div>
+            <div class="field"><label>Database ID</label><input type="text" data-field="databaseId" placeholder="32-char hex (with or without dashes)" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Linear -->
+          <div class="integration-card" data-tool="linear">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo linear">L</span>
+                <h3>Linear</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Files an issue on the target team. Description includes the full run summary.
+              <a href="https://linear.app/settings/api" target="_blank" rel="noopener">Create API key →</a>
+            </p>
+            <div class="field"><label>API key</label><input type="password" data-field="apiKey" placeholder="lin_api_…" autocomplete="off" /></div>
+            <div class="field"><label>Team key</label><input type="text" data-field="teamKey" placeholder="ENG" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- ClickUp -->
+          <div class="integration-card" data-tool="clickup">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo clickup">C</span>
+                <h3>ClickUp</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Creates a task in the target list. List ID is the number at the end of the list URL.
+              <a href="https://app.clickup.com/settings/apps" target="_blank" rel="noopener">Generate API token →</a>
+            </p>
+            <div class="field"><label>API token</label><input type="password" data-field="token" placeholder="pk_…" autocomplete="off" /></div>
+            <div class="field"><label>List ID</label><input type="text" data-field="listId" placeholder="901234567" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Microsoft Teams -->
+          <div class="integration-card" data-tool="teams">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo teams">T</span>
+                <h3>Microsoft Teams</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Posts a MessageCard to the channel via Incoming Webhook.
+              <em>Webhook connectors don't accept file uploads; screenshots are referenced by count.</em>
+            </p>
+            <div class="field"><label>Webhook URL</label><input type="text" data-field="webhookUrl" placeholder="https://outlook.office.com/webhook/..." autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Discord -->
+          <div class="integration-card" data-tool="discord">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo discord">D</span>
+                <h3>Discord</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              Posts an embed to the channel via webhook. Screenshots attach as files (up to 8).
+              <a href="https://support.discord.com/hc/en-us/articles/228383668" target="_blank" rel="noopener">Create channel webhook →</a>
+            </p>
+            <div class="field"><label>Webhook URL</label><input type="text" data-field="webhookUrl" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Generic webhook -->
+          <div class="integration-card" data-tool="webhook">
+            <div class="integration-head">
+              <div class="integration-title">
+                <span class="integration-logo webhook">W</span>
+                <h3>Custom webhook</h3>
+              </div>
+              <div class="integration-head-meta">
+                <button type="button" class="help-btn" data-help="tool" aria-label="How to use this integration" title="How to use">?</button>
+                <span class="integration-badge" data-role="badge">Not connected</span>
+              </div>
+            </div>
+            <p class="integration-hint">
+              POSTs a JSON payload with <code>type: "setu.automation_run"</code> to any HTTPS endpoint.
+              Use for Zapier, n8n, internal receivers — anywhere you need raw run data.
+            </p>
+            <div class="field"><label>Label</label><input type="text" data-field="label" placeholder="Internal runbook logger" autocomplete="off" /></div>
+            <div class="field"><label>URL</label><input type="text" data-field="url" placeholder="https://example.com/hooks/setu" autocomplete="off" /></div>
+            <div class="field"><label>Auth header (optional)</label><input type="password" data-field="authHeader" placeholder="Bearer …" autocomplete="off" /></div>
+            <div class="integration-actions">
+              <button type="button" class="primary" data-action="connect">Save</button>
+              <button type="button" data-action="test">Test</button>
+              <button type="button" class="ghost-danger" data-action="disconnect">Disconnect</button>
+              <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mcp-pane" data-itab-pane="mcp" hidden>
+          <div class="mcp-intro">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <h3 style="margin:0;">Model Context Protocol servers</h3>
+              <button type="button" class="help-btn" data-help="mcp" aria-label="How to use MCP servers" title="How to use">?</button>
+            </div>
+            <p>
+              MCP servers expose tools, resources, and prompts that Claude and GPT can call during
+              chat or autopilot runs. Configure servers here and Setu will surface their tools to
+              the active model automatically.
+            </p>
+          </div>
+
+          <div class="mcp-toolbar">
+            <div class="mcp-toolbar-info">
+              <span id="mcpSummary" class="mcp-summary">No servers configured</span>
+            </div>
+            <button type="button" class="primary" id="mcpAddBtn">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add server
+            </button>
+          </div>
+
+          <div class="mcp-list" id="mcpList" role="list"></div>
+
+          <div class="mcp-empty" id="mcpEmpty">
+            <div class="mcp-empty-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="7" y1="20" x2="17" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+            </div>
+            <div class="mcp-empty-body">
+              <strong>No MCP servers yet</strong>
+              <span>Add a server to expose its tools to the active model.</span>
+            </div>
+          </div>
+
+          <template id="mcpRowTemplate">
+            <div class="mcp-row" data-role="row">
+              <div class="mcp-row-head">
+                <div class="mcp-row-title">
+                  <span class="mcp-dot" data-role="dot"></span>
+                  <input type="text" data-field="name" class="mcp-name" placeholder="Server name" />
+                </div>
+                <div class="mcp-row-actions">
+                  <label class="mcp-toggle" title="Enable or disable this server">
+                    <input type="checkbox" data-field="enabled" />
+                    <span>Enabled</span>
+                  </label>
+                  <button type="button" class="ghost-danger" data-action="remove">Remove</button>
+                </div>
+              </div>
+              <div class="mcp-grid">
+                <div class="field">
+                  <label>Transport</label>
+                  <select data-field="transport">
+                    <option value="http">HTTP / SSE</option>
+                    <option value="stdio">stdio (local command)</option>
+                  </select>
+                </div>
+                <div class="field" data-when="http">
+                  <label>Server URL</label>
+                  <input type="text" data-field="url" placeholder="https://example.com/mcp" autocomplete="off" />
+                </div>
+                <div class="field" data-when="http">
+                  <label>Auth header (optional)</label>
+                  <input type="password" data-field="authHeader" placeholder="Bearer …" autocomplete="off" />
+                </div>
+                <div class="field" data-when="stdio">
+                  <label>Command</label>
+                  <input type="text" data-field="command" placeholder="npx -y @modelcontextprotocol/server-filesystem /tmp" autocomplete="off" />
+                </div>
+                <div class="field field-wide">
+                  <label>Description (optional)</label>
+                  <input type="text" data-field="description" placeholder="What this server provides" autocomplete="off" />
+                </div>
+              </div>
+              <div class="mcp-row-foot">
+                <span class="inline-status" data-role="status" role="status" aria-live="polite"></span>
+                <div class="mcp-row-buttons">
+                  <button type="button" data-action="test">Test</button>
+                  <button type="button" class="primary" data-action="save">Save</button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+          </div><!-- /.integrations-content -->
+        </div><!-- /.integrations-layout -->
+      </section>
+
+      <div class="provider-only">
+        <div class="action-bar">
+          <div class="left">
+            <button id="saveBtn" class="primary" type="button">Save settings</button>
+            <button id="clearKeysBtn" class="ghost-danger" type="button">Clear all stored keys</button>
+          </div>
+        </div>
+        <div id="status" role="status" aria-live="polite"></div>
+
+        <div class="security">
+          <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+               xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <div>
+            <strong>Your keys stay on this device</strong>
+            stored encrypted with Advanced Encryption Standard algorithm.
+          </div>
+        </div>
+      </div>
+
+      </main>
+    </div>
+
+    <div id="helpModalBackdrop" class="help-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="help-modal">
+        <div class="help-modal-head">
+          <h3 id="helpModalTitle">How to use</h3>
+          <button type="button" class="help-modal-close" id="helpModalClose" aria-label="Close">×</button>
+        </div>
+        <div class="help-modal-body" id="helpModalBody"></div>
+      </div>
+    </div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

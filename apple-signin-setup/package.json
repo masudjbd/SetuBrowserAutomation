@@ -1,0 +1,19 @@
+{
+  "name": "apple-signin-setup",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Playwright-driven setup of Sign In with Apple (App ID, Services ID, Key) for Supabase OAuth.",
+  "scripts": {
+    "install:browser": "playwright install chromium",
+    "setup": "node setup.mjs",
+    "setup:interactive": "node setup.mjs --interactive",
+    "step:app-id": "node setup.mjs app-id",
+    "step:services-id": "node setup.mjs services-id",
+    "step:key": "node setup.mjs key",
+    "step:team-id": "node setup.mjs team-id"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

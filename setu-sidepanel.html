@@ -1,0 +1,1402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Setu Sidebar</title>
+    <style>
+      :root {
+        --c-bg: #faf9f5;
+        --c-surface: #ffffff;
+        --c-surface-2: #f5f4ee;
+        --c-border: #e8e6dc;
+        --c-border-strong: #d7d3c4;
+        --c-text: #1f1e1b;
+        --c-text-muted: #6b6a63;
+        --c-text-faint: #8a897f;
+        --c-primary: #0B87C0;
+        --c-primary-hover: #0977AB;
+        --c-primary-text: #ffffff;
+        --c-accent: #3AA5D7;
+        --c-success: #2f7a3d;
+        --c-success-bg: #e3f1e4;
+        --c-warning: #a56b1a;
+        --c-warning-bg: #fbf0dd;
+        --c-error: #b4422f;
+        --c-error-bg: #f4e0dc;
+        --c-skipped-bg: #f5f4ee;
+        --c-info-bg: #E3F2FB;
+        --c-info-border: #B7DDF2;
+        --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+        --font-serif: "Iowan Old Style", "Apple Garamond", Baskerville, "Times New Roman", serif;
+        --radius-sm: 4px;
+        --radius: 8px;
+        --radius-lg: 12px;
+        --shadow-sm: 0 1px 2px rgba(31, 30, 27, 0.04);
+        --shadow: 0 1px 3px rgba(31, 30, 27, 0.06), 0 1px 2px rgba(31, 30, 27, 0.04);
+        --shadow-md: 0 4px 20px rgba(31, 30, 27, 0.06);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        background:
+          radial-gradient(ellipse 120% 40% at 50% -8%, rgba(11, 135, 192, 0.08) 0%, rgba(11, 135, 192, 0) 60%),
+          var(--c-bg);
+        color: var(--c-text);
+        font-size: 13px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        height: 100vh;
+        overflow: hidden;
+      }
+      .container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        padding: 12px 14px 0;
+        gap: 10px;
+      }
+      .content-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-bottom: 4px;
+      }
+      .content-area::-webkit-scrollbar { width: 8px; }
+      .content-area::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 999px; }
+      .content-area::-webkit-scrollbar-thumb:hover { background: var(--c-border-strong); }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        color: var(--c-text-muted);
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        cursor: pointer;
+        padding: 0;
+        font-family: inherit;
+        transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .icon-btn:hover { background: var(--c-surface-2); color: var(--c-text); }
+      .icon-btn.active { background: var(--c-info-bg); color: var(--c-primary); }
+      .icon-btn svg { width: 16px; height: 16px; }
+      .model-picker {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        max-width: 220px;
+      }
+      .model-indicator {
+        appearance: none;
+        -webkit-appearance: none;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        color: var(--c-text);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        padding: 4px 24px 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        max-width: 220px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: background 0.1s ease, border-color 0.1s ease;
+      }
+      .model-indicator:hover { background: var(--c-surface-2); border-color: var(--c-border-strong); }
+      .model-indicator:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+      .model-picker .model-chev {
+        position: absolute;
+        right: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 9px;
+        height: 6px;
+        color: var(--c-text-faint);
+        pointer-events: none;
+      }
+      body.setu-signed-out .model-picker { display: none; }
+      .meta-actions { display: flex; gap: 2px; }
+      .composer-dock {
+        position: relative;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border-strong);
+        border-radius: 14px;
+        padding: 10px 10px 8px;
+        box-shadow: 0 2px 10px rgba(31, 30, 27, 0.05);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: auto;
+      }
+      .composer-dock textarea {
+        border: none;
+        box-shadow: none;
+        padding: 4px 6px;
+        min-height: 44px;
+        max-height: 180px;
+        background: transparent;
+        font-size: 13px;
+        resize: none;
+      }
+      .composer-dock textarea:focus { box-shadow: none; }
+      .composer-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .composer-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 1;
+        min-width: 0;
+        flex-wrap: nowrap;
+      }
+      select.mode-pill {
+        appearance: none;
+        -webkit-appearance: none;
+        width: auto;
+        min-width: 0;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        color: var(--c-text);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 500;
+        line-height: 1;
+        height: 26px;
+        padding: 0 22px 0 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%236b6a63' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+        box-shadow: none;
+      }
+      select.mode-pill:hover {
+        border-color: var(--c-border-strong);
+        background-color: var(--c-surface-2);
+      }
+      select.mode-pill:focus {
+        outline: none;
+        border-color: var(--c-primary);
+        box-shadow: 0 0 0 3px rgba(11, 135, 192, 0.15);
+      }
+      .autopilot-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--c-text-muted);
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--c-border);
+        border-radius: 999px;
+        cursor: pointer;
+        user-select: none;
+        background: var(--c-surface);
+        line-height: 1;
+      }
+      .autopilot-pill:hover {
+        background: var(--c-surface-2);
+        border-color: var(--c-border-strong);
+      }
+      .autopilot-pill input[type="checkbox"] {
+        accent-color: var(--c-primary);
+        width: 12px;
+        height: 12px;
+        margin: 0;
+      }
+      .autopilot-pill.active {
+        color: var(--c-primary);
+        background: var(--c-info-bg);
+        border-color: transparent;
+      }
+      .send-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: none;
+        background: var(--c-primary);
+        color: #fff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+        transition: background 0.12s ease, transform 0.05s ease;
+      }
+      .send-btn:hover { background: var(--c-primary-hover); }
+      .send-btn:active { transform: scale(0.96); }
+      .send-btn:disabled { background: var(--c-border-strong); cursor: not-allowed; }
+      .send-btn svg { width: 16px; height: 16px; }
+      .footer-note {
+        text-align: center;
+        font-size: 11px;
+        color: var(--c-text-faint);
+        padding: 6px 12px 10px;
+      }
+.share-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        padding: 8px 10px;
+        margin: 10px 0;
+      }
+      .share-row label {
+        color: var(--c-text-muted);
+        font-size: 11.5px;
+        font-weight: 500;
+        margin: 0 2px 0 0;
+        flex: 0 0 auto;
+      }
+      .share-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        flex: 1;
+      }
+      .share-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--c-border-strong);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+      }
+      .share-chip:hover { background: var(--c-info-bg); color: var(--c-primary); border-color: var(--c-primary); }
+      .share-chip:disabled { opacity: 0.55; cursor: not-allowed; }
+      .share-chip.sending { background: var(--c-info-bg); color: var(--c-primary); border-color: var(--c-primary); }
+      .share-chip.done { background: var(--c-success-bg); color: var(--c-success); border-color: var(--c-success); }
+      .share-chip.error { background: var(--c-error-bg); color: var(--c-error); border-color: var(--c-error); }
+      .share-chip .chip-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.7;
+      }
+      .share-status {
+        font-size: 11.5px;
+        color: var(--c-text-muted);
+        padding: 0 4px;
+        min-height: 14px;
+      }
+      .share-status.ok { color: var(--c-success); }
+      .share-status.err { color: var(--c-error); }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 2px;
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+      .title {
+        font-family: var(--font-serif);
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--c-text);
+      }
+      .btn {
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        padding: 7px 12px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        transition: background 0.1s ease, border-color 0.1s ease;
+      }
+      .btn-primary {
+        background: var(--c-primary);
+        color: var(--c-primary-text);
+      }
+      .btn-primary:hover {
+        background: var(--c-primary-hover);
+      }
+      .btn-muted {
+        background: var(--c-surface);
+        color: var(--c-text);
+        border-color: var(--c-border);
+        box-shadow: var(--shadow-sm);
+      }
+      .btn-muted:hover {
+        background: var(--c-surface-2);
+      }
+      textarea {
+        width: 100%;
+        min-height: 84px;
+        border-radius: var(--radius);
+        border: 1px solid var(--c-border-strong);
+        background: var(--c-surface);
+        padding: 10px 12px;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--c-text);
+        box-shadow: var(--shadow-sm);
+        transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+      textarea:focus,
+      input:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--c-primary);
+        box-shadow: 0 0 0 3px rgba(11, 135, 192, 0.18);
+      }
+      input[type="text"],
+      input[type="password"],
+      input[type="number"] {
+        font-family: inherit;
+        font-size: 12px;
+        padding: 6px 8px;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        background: var(--c-surface);
+        color: var(--c-text);
+      }
+      .actions {
+        display: flex;
+        gap: 6px;
+      }
+      select {
+        width: 100%;
+        border-radius: var(--radius);
+        border: 1px solid var(--c-border);
+        background: var(--c-surface);
+        padding: 6px 8px;
+        font-size: 12px;
+        font-family: inherit;
+        color: var(--c-text);
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--c-text);
+      }
+      .toggle input[type="checkbox"] {
+        accent-color: var(--c-primary);
+        width: 14px;
+        height: 14px;
+        margin: 0;
+      }
+      .advanced-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        padding: 7px 10px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--c-text);
+        font-family: inherit;
+        box-shadow: var(--shadow-sm);
+        transition: background 0.1s ease;
+      }
+      .advanced-toggle:hover {
+        background: var(--c-surface-2);
+      }
+      .advanced-toggle .chev {
+        transition: transform 0.15s ease;
+        color: var(--c-text-muted);
+      }
+      .advanced-toggle.open .chev {
+        transform: rotate(90deg);
+      }
+      #advanced {
+        display: none;
+        padding: 10px;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        background: var(--c-surface);
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: var(--shadow-sm);
+      }
+      #advanced.open {
+        display: flex;
+      }
+      .advanced-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: var(--c-text-muted);
+        margin-bottom: 2px;
+        padding-bottom: 4px;
+        border-bottom: 1px solid var(--c-border);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+      #planEditor {
+        min-height: 140px;
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 11px;
+        display: none;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+      .row > * {
+        flex: 1;
+      }
+      #planTableWrap {
+        display: none;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        background: var(--c-surface);
+        padding: 6px;
+        max-height: 200px;
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+      }
+      th,
+      td {
+        border: 1px solid var(--c-border);
+        padding: 3px 4px;
+        vertical-align: top;
+      }
+      th {
+        background: var(--c-surface-2);
+        font-weight: 600;
+        color: var(--c-text-muted);
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 0.05em;
+      }
+      td input {
+        width: 100%;
+        font-size: 11px;
+        padding: 3px 5px;
+      }
+      .mini-btn {
+        border: 1px solid var(--c-border);
+        background: var(--c-surface);
+        border-radius: var(--radius-sm);
+        padding: 3px 8px;
+        cursor: pointer;
+        font-size: 11px;
+        font-family: inherit;
+        color: var(--c-text);
+        transition: background 0.1s ease;
+      }
+      .mini-btn:hover {
+        background: var(--c-surface-2);
+      }
+      #status {
+        min-height: 16px;
+        font-size: 12px;
+        padding: 0 2px;
+      }
+      #progress {
+        display: none;
+        flex: 2 1 0;
+        min-height: 260px;
+        flex-direction: column;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-lg);
+        background: var(--c-surface);
+        padding: 8px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+      }
+      #progress.active {
+        display: flex;
+      }
+      body.progress-active #progress.active {
+        flex: 0 0 80vh;
+        min-height: 80vh;
+        max-height: 80vh;
+      }
+      #progressBody {
+        padding-right: 2px;
+      }
+      #memoryPane {
+        background: var(--c-info-bg);
+        border-top: 1px solid var(--c-info-border);
+        padding: 8px 10px;
+        max-height: 160px;
+        overflow: auto;
+        font-size: 11px;
+      }
+      .sub-panel {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        background: var(--c-surface);
+        margin-bottom: 6px;
+        overflow: hidden;
+      }
+      .sub-panel.collapsed .sub-panel-body {
+        display: none;
+      }
+      .sub-panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 8px;
+        background: var(--c-surface-2);
+        border-bottom: 1px solid var(--c-border);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--c-text);
+        flex: 0 0 auto;
+      }
+      .sub-panel.collapsed .sub-panel-head {
+        border-bottom: none;
+      }
+      .sub-panel-toggle {
+        background: none;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--c-text);
+        padding: 2px 0;
+        font-family: inherit;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .sub-panel-toggle .chev {
+        display: inline-block;
+        transition: transform 0.12s ease;
+        font-size: 9px;
+        color: var(--c-text-muted);
+      }
+      .sub-panel.collapsed .sub-panel-toggle .chev {
+        transform: rotate(-90deg);
+      }
+      .sub-panel-actions {
+        display: flex;
+        gap: 4px;
+      }
+      .panel-btn {
+        border: 1px solid var(--c-border);
+        background: var(--c-surface);
+        border-radius: var(--radius-sm);
+        padding: 2px 7px;
+        cursor: pointer;
+        font-size: 10px;
+        color: var(--c-text-muted);
+        font-family: inherit;
+        transition: all 0.1s ease;
+      }
+      .panel-btn:hover {
+        background: var(--c-surface-2);
+        color: var(--c-text);
+      }
+      #stepsPanel {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      #stepsPanel .sub-panel-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        padding: 6px 8px;
+      }
+      #memoryPanel .sub-panel-body {
+        padding: 0;
+      }
+      body.progress-active #stepsPanel {
+        flex: 1 1 auto;
+      }
+      .memory-entry {
+        margin-bottom: 5px;
+        padding-bottom: 5px;
+        border-bottom: 1px solid var(--c-info-border);
+      }
+      .memory-entry:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+      .memory-entry .k {
+        font-weight: 600;
+        color: #3730a3;
+        font-size: 11px;
+        margin-bottom: 2px;
+      }
+      .memory-entry .v {
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--c-text-muted);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+        padding: 2px 4px 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--c-text);
+        border-bottom: 1px solid var(--c-border);
+        flex: 0 0 auto;
+      }
+      .progress-iter {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--c-text-faint);
+        font-weight: 600;
+        margin: 6px 0 2px;
+        line-height: 1.2;
+        padding-top: 4px;
+        border-top: 1px solid var(--c-border);
+      }
+      .progress-iter:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+      .progress-step {
+        display: flex;
+        gap: 6px;
+        align-items: flex-start;
+        padding: 3px 6px;
+        border-radius: var(--radius-sm);
+        font-size: 11px;
+        line-height: 1.3;
+        margin-bottom: 2px;
+        border-left: 2px solid transparent;
+      }
+      .progress-step .icon {
+        flex: 0 0 14px;
+        font-size: 10px;
+        margin-top: 1px;
+      }
+      .progress-step .body {
+        flex: 1;
+        word-break: break-word;
+      }
+      .progress-step .title {
+        font-weight: 500;
+        font-size: 11px;
+        color: var(--c-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .progress-step .detail {
+        display: none;
+      }
+      .progress-step.state-running { background: var(--c-warning-bg); border-left-color: var(--c-warning); }
+      .progress-step.state-done { background: var(--c-success-bg); border-left-color: var(--c-success); }
+      .progress-step.state-error { background: var(--c-error-bg); border-left-color: var(--c-error); }
+      .progress-step.state-retry { background: #fff7ed; border-left-color: #fb923c; }
+      .progress-step.state-skipped { background: var(--c-skipped-bg); border-left-color: var(--c-text-faint); color: var(--c-text-muted); }
+      .progress-step.show-detail .detail {
+        display: block;
+        color: var(--c-text-muted);
+        font-size: 10px;
+        line-height: 1.3;
+        margin-top: 1px;
+      }
+      .progress-step img {
+        display: block;
+        margin-top: 4px;
+        max-width: 160px;
+        max-height: 90px;
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-sm);
+        cursor: zoom-in;
+      }
+      .progress-step img.zoomed {
+        max-width: 100%;
+        max-height: none;
+        cursor: zoom-out;
+      }
+      #historyPanel {
+        box-shadow: var(--shadow-sm);
+      }
+      #historyPanel .sub-panel-body {
+        max-height: 240px;
+        overflow: auto;
+        padding: 8px;
+      }
+      #history {
+        padding: 0;
+      }
+      .item {
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius);
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        max-width: 92%;
+        box-shadow: var(--shadow-sm);
+      }
+      .item-user {
+        margin-left: auto;
+        background: #eef2ff;
+        border-color: var(--c-info-border);
+      }
+      .item-assistant {
+        margin-right: auto;
+        background: var(--c-surface);
+      }
+      .meta {
+        color: var(--c-text-faint);
+        font-size: 10px;
+        margin-bottom: 4px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .label {
+        font-size: 11px;
+        color: var(--c-text-muted);
+        margin-bottom: 4px;
+      }
+      .block {
+        white-space: pre-wrap;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--c-text);
+      }
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        padding: 16px;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal {
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+        width: 100%;
+        max-width: 320px;
+        padding: 16px 18px;
+      }
+      .modal-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--c-text);
+        margin: 0 0 6px;
+      }
+      .modal-body {
+        font-size: 12px;
+        color: var(--c-text-muted);
+        line-height: 1.45;
+        margin-bottom: 14px;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .btn-danger {
+        background: var(--c-error);
+        color: #fff;
+      }
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+      .credits {
+        flex: 0 0 auto;
+        font-size: 10px;
+        color: var(--c-text-faint);
+        text-align: center;
+        padding: 4px 0 2px;
+        border-top: 1px solid var(--c-border);
+        margin-top: auto;
+        line-height: 1.4;
+      }
+      .credits a {
+        color: var(--c-text-muted);
+        text-decoration: none;
+      }
+      .credits a:hover {
+        color: var(--c-primary);
+      }
+      .credits .sep {
+        color: var(--c-border-strong);
+        margin: 0 4px;
+      }
+      .auth-card {
+        background: var(--c-surface);
+        border: 1px solid var(--c-border);
+        border-radius: var(--radius-lg);
+        padding: 28px 22px 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        box-shadow: var(--shadow-md);
+      }
+      .auth-hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+      .auth-hero-mark {
+        width: 72px;
+        height: 72px;
+        object-fit: contain;
+      }
+      .auth-card h3 {
+        font-family: var(--font-serif);
+        margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--c-text);
+      }
+      .auth-card p {
+        margin: 0;
+        color: var(--c-text-muted);
+        font-size: 12.5px;
+        line-height: 1.5;
+        max-width: 32ch;
+      }
+      .auth-foot {
+        margin-top: 2px;
+        font-size: 11px;
+        color: var(--c-text-faint);
+        text-align: center;
+      }
+      body.setu-signed-out .container {
+        justify-content: space-between;
+      }
+      body.setu-signed-out #authCard {
+        margin: auto 0;
+        max-width: 360px;
+        align-self: center;
+        width: 100%;
+      }
+      body.setu-signed-out .credits { opacity: 0.7; }
+      .gsi-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 40px;
+        padding: 0 16px;
+        background: #ffffff;
+        color: #1f1f1f;
+        border: 1px solid #747775;
+        border-radius: var(--radius);
+        font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        letter-spacing: 0.1px;
+        cursor: pointer;
+        transition: background 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      }
+      .gsi-btn:hover {
+        background: #f8f9fa;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      }
+      .gsi-btn:active { background: #f1f3f4; }
+      .gsi-btn:focus-visible {
+        outline: none;
+        border-color: #4285F4;
+        box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.25);
+      }
+      .gsi-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+      .gsi-logo { width: 18px; height: 18px; flex-shrink: 0; }
+      .gsi-label { line-height: 1; }
+      #authStatus {
+        min-height: 14px;
+        font-size: 11.5px;
+        color: var(--c-error);
+      }
+      #composerRoot {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 10px;
+      }
+      body.setu-signed-out #composerRoot {
+        display: none;
+      }
+      body:not(.setu-signed-out) .credits {
+        display: none;
+      }
+      body:not(.setu-signed-out) .brand {
+        display: none;
+      }
+      .hidden { display: none !important; }
+
+      /* Autopilot-armed warning state — visible when mode=Automation + Autopilot=on */
+      @property --autopilot-angle {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      body.autopilot-armed {
+        background:
+          radial-gradient(ellipse 120% 40% at 50% -8%, rgba(180, 66, 47, 0.10) 0%, rgba(180, 66, 47, 0) 60%),
+          var(--c-bg);
+      }
+      body.autopilot-armed .container { position: relative; }
+      body.autopilot-armed .container::before {
+        content: "";
+        position: absolute;
+        inset: 4px 6px 4px 6px;
+        border-radius: 16px;
+        padding: 3px;
+        background: conic-gradient(
+          from var(--autopilot-angle),
+          var(--c-error) 0deg,
+          #ef6b53 60deg,
+          #f59e0b 120deg,
+          #ef6b53 180deg,
+          var(--c-error) 240deg,
+          #d63a23 300deg,
+          var(--c-error) 360deg
+        );
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+                mask-composite: exclude;
+        animation: autopilot-circle 3.2s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+        filter: drop-shadow(0 0 6px rgba(180, 66, 47, 0.35));
+      }
+      body.autopilot-armed .container > * { position: relative; z-index: 1; }
+      @keyframes autopilot-circle {
+        to { --autopilot-angle: 360deg; }
+      }
+      /* Fallback for browsers that don't support @property — fall back to a solid thick ring */
+      @supports not (background: conic-gradient(from 0deg, red, blue)) {
+        body.autopilot-armed .container::before {
+          background: none;
+          border: 3px solid var(--c-error);
+          padding: 0;
+          -webkit-mask: none;
+                  mask: none;
+          animation: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body.autopilot-armed .container::before { animation: none; }
+      }
+      body.autopilot-armed .composer-dock {
+        border-color: var(--c-error);
+        box-shadow: 0 0 0 3px rgba(180, 66, 47, 0.10), 0 2px 10px rgba(180, 66, 47, 0.08);
+      }
+      body.autopilot-armed .autopilot-pill.active {
+        background: #fbe9e6;
+        color: var(--c-error);
+        border: 1px solid var(--c-error);
+      }
+      .autopilot-warning {
+        display: none;
+        align-items: flex-start;
+        gap: 8px;
+        background: var(--c-error-bg);
+        border: 1px solid #e8b4ab;
+        border-left: 3px solid var(--c-error);
+        color: #7a2e22;
+        font-size: 11.5px;
+        line-height: 1.4;
+        border-radius: var(--radius);
+        padding: 8px 10px;
+        margin-bottom: 6px;
+      }
+      body.autopilot-armed .autopilot-warning { display: flex; }
+
+      /* Steps mode */
+      #stepsInputWrap {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+      }
+      body.mode-steps #stepsInputWrap { display: flex; }
+      body.mode-steps #prompt { display: none; }
+      body.mode-steps #autopilotPill { display: none; }
+      body.mode-steps .footer-note { display: none; }
+      #stepsInput {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        font-size: 12.5px;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        resize: none;
+        min-height: 90px;
+        max-height: 260px;
+        line-height: 1.55;
+        padding: 4px 6px;
+        color: var(--c-text);
+      }
+      #stepsInput:focus { outline: none; box-shadow: none; }
+      #stepsInput::placeholder { color: var(--c-text-subtle, #8a897f); font-family: var(--font-sans); font-style: italic; }
+      .steps-hint {
+        font-size: 10.5px;
+        color: var(--c-text-faint);
+        padding: 0 6px 2px;
+        line-height: 1.4;
+      }
+      .steps-hint a { color: var(--c-primary); text-decoration: none; }
+      .steps-hint a:hover { text-decoration: underline; }
+      #stepsValidation {
+        font-size: 11px;
+        color: var(--c-error);
+        padding: 2px 6px;
+        min-height: 14px;
+      }
+
+      .autopilot-warning .aw-icon {
+        flex: 0 0 14px;
+        width: 14px;
+        height: 14px;
+        color: var(--c-error);
+        margin-top: 1px;
+      }
+      .autopilot-warning .aw-body { flex: 1; }
+      .autopilot-warning strong { font-weight: 600; color: #5e2419; }
+    </style>
+  </head>
+  <body class="setu-signed-out">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="icons/icon-128.png" alt="" aria-hidden="true" />
+          <div class="title">Setu</div>
+        </div>
+        <div class="model-picker" id="modelPicker">
+          <select id="modelSelect" class="model-indicator" aria-label="Active model"></select>
+          <svg class="model-chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="topbar-actions">
+          <button id="clearHistoryBtn" class="icon-btn" type="button" aria-label="Clear history" title="Clear history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          </button>
+          <button id="advancedToggle" class="icon-btn" type="button" aria-label="Advanced" title="Advanced">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/><circle cx="17" cy="6" r="2" fill="currentColor"/><circle cx="11" cy="12" r="2" fill="currentColor"/><circle cx="15" cy="18" r="2" fill="currentColor"/></svg>
+          </button>
+          <button id="openSettingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.36.14.67.38.9.68.22.3.34.66.34 1.04V11a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="authCard" class="auth-card">
+        <div class="auth-hero">
+          <img class="auth-hero-mark" src="icons/icon-128.png" alt="" aria-hidden="true" />
+          <h3>Welcome to Setu</h3>
+          <p>Sign in with your SetuCare account to use chat and browser automation.</p>
+        </div>
+        <button id="googleSignInBtn" class="gsi-btn" type="button" aria-label="Continue with Google">
+          <svg class="gsi-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span class="gsi-label">Continue with Google</span>
+        </button>
+        <div id="authStatus" role="alert"></div>
+        <div class="auth-foot">
+          New to Setu? <a href="https://www.setucare.com/software/extensions/setu-browser-automation#tutorial" target="_blank" rel="noreferrer">View the interactive tutorial</a>
+          <div style="margin-top:4px; opacity:0.85;">Secured by auth.setucare.com</div>
+        </div>
+      </div>
+
+      <div id="composerRoot">
+      <datalist id="setuActionList">
+        <option value="navigate"></option>
+        <option value="click"></option>
+        <option value="type"></option>
+        <option value="wait"></option>
+        <option value="extract"></option>
+        <option value="screenshot"></option>
+        <option value="new_tab"></option>
+        <option value="switch_tab"></option>
+        <option value="close_tab"></option>
+      </datalist>
+
+      <div class="content-area" id="contentArea">
+
+<div id="shareRow" class="share-row hidden">
+        <label>Share run:</label>
+        <div id="shareChips" class="share-chips" role="group" aria-label="Share destinations"></div>
+      </div>
+      <div id="shareStatus" class="share-status" role="status" aria-live="polite"></div>
+
+      <div id="advanced">
+        <div class="advanced-head">
+          <span>Advanced controls</span>
+          <label class="toggle" title="Keep the advanced panel open across runs and reloads">
+            <input id="advancedSticky" type="checkbox" />
+            Sticky
+          </label>
+        </div>
+
+        <label class="toggle">
+          <input id="approveEachStep" type="checkbox" />
+          Approve each automation step before running
+        </label>
+        <div class="row">
+          <label class="toggle">
+            <input id="showPlanEditor" type="checkbox" />
+            Edit plan before run
+          </label>
+          <label class="toggle">
+            Retry each step
+            <input id="retryCount" type="number" min="0" max="5" value="1" style="width:56px" />
+          </label>
+          <label class="toggle" title="Hard safety cap. Autopilot normally stops on model 'done' or when stuck — this is just a ceiling.">
+            Safety cap
+            <input id="autopilotIterations" type="number" min="1" max="500" value="100" style="width:64px" />
+          </label>
+        </div>
+
+        <div id="planTableWrap">
+          <table id="planTable">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Selector(s)</th>
+                <th>Text/URL</th>
+                <th>ms</th>
+                <th>tabId</th>
+                <th>Label</th>
+                <th>Row</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="row">
+          <button id="addStepBtn" class="btn btn-muted" type="button">Add Step</button>
+          <button id="syncTableToJsonBtn" class="btn btn-muted" type="button">Table -> JSON</button>
+          <button id="syncJsonToTableBtn" class="btn btn-muted" type="button">JSON -> Table</button>
+        </div>
+        <textarea id="planEditor" placeholder="Generated automation plan JSON will appear here..."></textarea>
+        <div class="row">
+          <input id="playbookName" type="text" placeholder="Playbook name (e.g. Login Flow)" />
+          <button id="savePlaybookBtn" class="btn btn-muted" type="button">Save Playbook</button>
+        </div>
+        <div class="row">
+          <select id="playbookSelect"></select>
+          <button id="runPlaybookBtn" class="btn btn-muted" type="button">Run Playbook</button>
+          <button id="deletePlaybookBtn" class="btn btn-muted" type="button">Delete</button>
+        </div>
+
+        <div id="memoryPanel" class="sub-panel" data-panel="memory">
+          <div class="sub-panel-head">
+            <button class="sub-panel-toggle" data-target="memory" type="button">
+              <span class="chev">▾</span>
+              <span>Memory</span>
+              <span id="memoryCount" style="color:#6b7280; font-weight:400;"></span>
+            </button>
+            <div class="sub-panel-actions">
+              <button class="panel-btn" data-scroll-bottom="memoryPane" type="button" title="Scroll to bottom">↓</button>
+            </div>
+          </div>
+          <div class="sub-panel-body">
+            <div id="memoryPane"></div>
+          </div>
+        </div>
+
+        <div id="autofillPanel" class="sub-panel" data-panel="autofill">
+          <div class="sub-panel-head">
+            <button class="sub-panel-toggle" data-target="autofill" type="button">
+              <span class="chev">▾</span>
+              <span>Auto-fill (creds &amp; OTP)</span>
+              <span id="autofillSummary" style="color:#6b7280; font-weight:400;"></span>
+            </button>
+          </div>
+          <div class="sub-panel-body">
+            <div style="font-size:11px; color:#6b7280; margin-bottom:6px;">
+              Saved credentials are used to substitute <code>{{cred.user}}</code>, <code>{{cred.pass}}</code> and to autofill detected username/password fields when the planner leaves <code>text</code> empty. The first saved credential is used by default. Passwords stored encrypted in extension local storage.
+            </div>
+            <div class="row">
+              <input id="autofillUser" type="text" placeholder="Username / email" autocomplete="off" />
+              <input id="autofillPass" type="password" placeholder="Password" autocomplete="new-password" />
+              <button id="autofillSaveBtn" class="btn btn-muted" type="button">Save cred</button>
+            </div>
+            <div id="autofillList" style="margin-top:6px;"></div>
+            <div style="font-size:11px; color:#6b7280; margin-top:10px; margin-bottom:4px;">
+              OTP / 2FA code: paste here when it arrives (SMS, Apple, Authenticator). Auto-substituted into <code>{{otp}}</code> and detected verification fields. Expires after 5 minutes.
+            </div>
+            <div class="row">
+              <input id="autofillOtp" type="text" inputmode="numeric" placeholder="6-digit code" autocomplete="one-time-code" style="flex:1;" />
+              <button id="autofillOtpSaveBtn" class="btn btn-muted" type="button">Save OTP</button>
+              <button id="autofillOtpClearBtn" class="btn btn-muted" type="button">Clear</button>
+            </div>
+            <div id="autofillOtpStatus" style="font-size:11px; color:#6b7280; margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <div id="historyPanel" class="sub-panel" data-panel="history">
+          <div class="sub-panel-head">
+            <button class="sub-panel-toggle" data-target="history" type="button">
+              <span class="chev">▾</span>
+              <span>History</span>
+            </button>
+            <div class="sub-panel-actions">
+              <button class="panel-btn" data-scroll-bottom="history" type="button" title="Scroll to bottom">↓</button>
+            </div>
+          </div>
+          <div class="sub-panel-body">
+            <div id="history"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="status"></div>
+
+      <div id="progress">
+        <div class="progress-head">
+          <span id="progressHead">Autopilot</span>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <label class="toggle" style="font-size:10px; gap:4px;" title="Remember each panel's open/collapsed state across reloads">
+              <input id="rememberLayout" type="checkbox" checked />
+              Remember
+            </label>
+            <button id="clearProgressBtn" class="mini-btn" type="button">Clear</button>
+          </div>
+        </div>
+
+        <div id="stepsPanel" class="sub-panel" data-panel="steps">
+          <div class="sub-panel-head">
+            <button class="sub-panel-toggle" data-target="steps" type="button">
+              <span class="chev">▾</span>
+              <span>Steps</span>
+            </button>
+            <div class="sub-panel-actions">
+              <button class="panel-btn" data-scroll-bottom="progressBody" type="button" title="Scroll to bottom">↓</button>
+            </div>
+          </div>
+          <div class="sub-panel-body">
+            <div id="progressBody"></div>
+          </div>
+        </div>
+      </div>
+
+      </div><!-- /.content-area -->
+
+      <div id="autopilotWarning" class="autopilot-warning" role="alert" aria-live="polite">
+        <svg class="aw-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div class="aw-body">
+          <strong>Autopilot is armed.</strong> Setu will click, type, and read pages on your behalf — including any signed-in tabs. It can expose private data to the model. Only run on tasks and sites you trust.
+        </div>
+      </div>
+
+      <div class="composer-dock">
+        <textarea id="prompt" placeholder="Type your prompt here..."></textarea>
+        <div id="stepsInputWrap">
+          <textarea id="stepsInput" placeholder="One step per line, e.g.&#10;open new tab&#10;go to https://example.com&#10;click Login&#10;type user@example.com into email&#10;wait 1s&#10;screenshot" spellcheck="false"></textarea>
+          <div id="stepsValidation" role="alert" aria-live="polite"></div>
+          <div class="steps-hint">
+            No LLM needed — steps run directly.
+            <strong>click at 450 300</strong> for Sikuli-style pixel clicks.
+            Use <strong>#</strong> for comments.
+          </div>
+        </div>
+        <div class="composer-actions">
+          <div class="composer-left">
+            <select id="mode" class="mode-pill" aria-label="Mode">
+              <option value="chat">Chat</option>
+              <option value="automation">Automation</option>
+              <option value="steps">Steps</option>
+            </select>
+            <label id="autopilotPill" class="autopilot-pill" title="Autopilot: run automation end-to-end without approval prompts">
+              <input id="autopilot" type="checkbox" />
+              Autopilot
+            </label>
+          </div>
+          <button id="sendBtn" class="send-btn" type="button" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="footer-note">Setu uses AI and can make mistakes. Review automation steps before running.</div>
+
+      <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal">
+          <h3 id="confirmTitle" class="modal-title">Clear chat history?</h3>
+          <div id="confirmBody" class="modal-body">
+            This removes all saved conversation messages and autopilot summaries from this extension. This cannot be undone.
+          </div>
+          <div class="modal-actions">
+            <button id="confirmCancelBtn" class="btn btn-muted" type="button">Cancel</button>
+            <button id="confirmOkBtn" class="btn btn-danger" type="button">Clear history</button>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="credits">
+        <strong style="color: var(--c-text-muted);">SetuCare LLC</strong>
+        <span class="sep">·</span>
+        Masudur Rahman
+        <span class="sep">·</span>
+        <a href="mailto:support@setucare.com">support@setucare.com</a>
+      </div>
+    </div>
+    <script type="module" src="setu-sidepanel.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+# Copy this file to scripts/.chrome-store-env and fill in the four values.
+# Never commit the populated file. It contains long-lived credentials.
+
+# The item ID Chrome assigns after you create the listing in the dev dashboard.
+# Looks like: jjelilefhagnoblabkokkeingclhkhfj
+CHROME_EXTENSION_ID=
+
+# OAuth 2.0 Desktop client from Google Cloud Console (Chrome Web Store API enabled).
+CHROME_CLIENT_ID=
+CHROME_CLIENT_SECRET=
+
+# Refresh token from running scripts/get-refresh-token.sh
+CHROME_REFRESH_TOKEN=

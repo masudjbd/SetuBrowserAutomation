@@ -1,0 +1,6 @@
+node_modules/
+.profile/
+downloads/
+screenshots/
+state.json
+*.p8
